@@ -1,1 +1,43 @@
 
+name: Build Pharmacy Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Android project
+        run: |
+          unzip -q PharmacyAndroid_Project.zip -d .
+          ls -la PharmacyAndroid
+
+      - name: Build APK
+        run: |
+          gradle -p PharmacyAndroid assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pharmacy-App-APK
+          path: PharmacyAndroid/app/build/outputs/apk/debug/*.apk
+
